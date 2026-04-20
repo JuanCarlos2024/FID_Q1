@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Q1 2026 — Área Corporativa · FID Seguros</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+  :root {
+    --fid-red: #E4002B;
+    --fid-red-dark: #B80023;
+    --fid-red-light: rgba(228,0,43,0.08);
+    --fid-red-mid: rgba(228,0,43,0.15);
+    --fid-navy: #133F60;
+    --fid-navy-light: #1A5580;
+    --fid-navy-deep: #0D2C44;
+    --bg: #FFFFFF;
+    --bg-alt: #F6F7F7;
+    --surface: #FFFFFF;
+    --surface2: #F0F1F2;
+    --border: #E3E8EE;
+    --border-dark: #D5D8DB;
+    --text: #1A2025;
+    --text-body: #373737;
+    --text-dim: #878787;
+    --text-light: #A3AAB0;
+    --green: #04AF20;
+    --green-bg: rgba(4,175,32,0.08);
+    --amber: #FFC700;
+    --amber-bg: rgba(255,199,0,0.10);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg-alt);
+    color: var(--text-body);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--fid-navy);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-logo {
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .topbar-logo span { color: var(--fid-red); }
+  .topbar-right { color: rgba(255,255,255,0.6); font-size: 12px; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--fid-navy) 0%, var(--fid-navy-deep) 100%);
+    padding: 60px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(228,0,43,0.06);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(228,0,43,0.04);
+  }
+  .header .tag {
+    display: inline-block;
+    background: rgba(228,0,43,0.15);
+    color: #FF6B7F;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(228,0,43,0.25);
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #FFFFFF;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .header h1 em { font-style: normal; color: var(--fid-red); }
+  .header p { color: rgba(255,255,255,0.6); font-size: 15px; position: relative; }
+  .header .red-line {
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--fid-red);
+    margin: 20px auto 0;
+    border-radius: 2px;
+  }
+
+  /* KPI STRIP */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: -28px auto 40px;
+    max-width: 1200px;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
+  .kpi .value { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--fid-navy); }
+  .kpi .sub { font-size: 12px; margin-top: 6px; font-weight: 600; }
+  .kpi .sub.positive { color: var(--green); }
+  .kpi .sub.negative { color: var(--fid-red); }
+  .kpi .sub.neutral { color: var(--text-dim); }
+
+  /* SECTIONS */
+  .section { margin: 48px 0; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--fid-navy);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .dot {
+    width: 6px; height: 24px;
+    border-radius: 3px;
+    background: var(--fid-red);
+    flex-shrink: 0;
+  }
+  .section-desc { color: var(--text-dim); font-size: 14px; margin-bottom: 20px; margin-left: 18px; }
+
+  /* TABLES */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--fid-navy);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 14px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  thead th:first-child { border-radius: 12px 0 0 0; }
+  thead th:last-child { border-radius: 0 12px 0 0; }
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: var(--text-body);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-alt); }
+  .total-row td { font-weight: 700; background: var(--surface2); color: var(--fid-navy); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--fid-red-light); color: var(--fid-red); }
+  .badge-amber { background: var(--amber-bg); color: #B38B00; }
+
+  /* CHARTS */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 20px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--fid-navy); }
+  .chart-card canvas { max-height: 320px; }
+  .chart-full { grid-column: 1 / -1; }
+
+  /* ANALYSIS CARDS */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .analysis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .analysis-card h3 { font-size: 15px; font-weight: 700; color: var(--fid-navy); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .analysis-card p { font-size: 13px; color: var(--text-body); line-height: 1.7; }
+  .hl { color: var(--fid-navy); font-weight: 700; }
+  .red { color: var(--fid-red); font-weight: 700; }
+
+  /* CROSS-AREA */
+  .cross-area {
+    background: var(--surface);
+    border: 2px solid var(--fid-red);
+    border-radius: 14px;
+    padding: 36px;
+    margin: 48px 0;
+    box-shadow: 0 4px 24px rgba(228,0,43,0.08);
+  }
+  .cross-area h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--fid-red); margin-bottom: 8px; }
+  .cross-area .subtitle { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+  .area-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .area-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .area-card-header { padding: 16px 20px; font-weight: 700; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .area-card-header.tecnica { background: var(--fid-navy); }
+  .area-card-header.siniestros { background: var(--fid-red); }
+  .area-card-header.cobranzas { background: #B38B00; }
+  .area-card-header.comercial { background: var(--green); }
+  .area-card-body { padding: 18px 20px; font-size: 13px; line-height: 1.75; }
+  .area-card-body ul { list-style: none; padding: 0; }
+  .area-card-body ul li { padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 8px; }
+  .area-card-body ul li:last-child { border-bottom: none; }
+  .area-card-body ul li::before { content: '→'; color: var(--fid-red); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .area-card .impact { background: var(--bg-alt); padding: 12px 20px; font-size: 12px; color: var(--text-dim); border-top: 1px solid var(--border); }
+  .area-card .impact strong { color: var(--fid-navy); }
+
+  /* CONCLUSION */
+  .conclusion {
+    background: linear-gradient(135deg, var(--fid-navy) 0%, var(--fid-navy-deep) 100%);
+    border-radius: 14px;
+    padding: 40px;
+    margin: 48px 0;
+    color: #fff;
+  }
+  .conclusion h2 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 16px; }
+  .conclusion p { color: rgba(255,255,255,0.75); font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+  .conclusion .stat { color: #FF6B7F; font-weight: 700; }
+
+  .footer { text-align: center; padding: 32px 0; color: var(--text-dim); font-size: 11px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 600px) {
+    .chart-grid, .analysis-grid, .area-cards { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .cross-area { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo"><span>FID</span> SEGUROS</div>
+  <div class="topbar-right">Confidencial · Uso Interno</div>
+</div>
+
+<div class="header">
+  <div class="tag">Resultados Q1 2026</div>
+  <h1>Reporte Primer Trimestre<br>Área <em>Corporativa</em></h1>
+  <p>Ventas y Renovaciones de Prima en UF · 4 Ejecutivos · 12 Corredores</p>
+  <span class="red-line"></span>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi"><div class="label">Presupuesto Q1</div><div class="value">139.825</div><div class="sub neutral">UF Meta</div></div>
+  <div class="kpi"><div class="label">Venta Q1</div><div class="value">88.057</div><div class="sub negative">63,0% cumplimiento</div></div>
+  <div class="kpi"><div class="label">Prima No Renovada</div><div class="value">49.084</div><div class="sub negative">35,1% del presupuesto</div></div>
+  <div class="kpi"><div class="label">Venta Nueva Q1</div><div class="value">64.412</div><div class="sub positive">73,2% de la venta total</div></div>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Cumplimiento por Ejecutivo</div>
+    <p class="section-desc">Comparación entre presupuesto, venta real, stock al 90%, renovaciones perdidas y venta nueva.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ejecutivo</th><th>Presupuesto</th><th>Venta Q1</th><th>Cumpl. %</th><th>Stock 90%</th><th>Renov. Perdida</th><th>Venta Nueva</th><th>Crec. Real</th></tr></thead>
+        <tbody>
+          <tr><td>Dayana Berroterán</td><td>10.851</td><td>4.070</td><td><span class="badge badge-red">37,5%</span></td><td>3.198</td><td>1.340</td><td>2.212</td><td>484,1%</td></tr>
+          <tr><td>Claudia Olave</td><td>59.820</td><td>35.086</td><td><span class="badge badge-amber">58,7%</span></td><td>35.455</td><td>30.641</td><td>30.272</td><td>1.142,7%</td></tr>
+          <tr><td>Gabriela Tapia</td><td>35.958</td><td>17.983</td><td><span class="badge badge-amber">50,0%</span></td><td>16.412</td><td>8.696</td><td>10.267</td><td>366,0%</td></tr>
+          <tr><td>Ariel Guzmán</td><td>33.194</td><td>30.916</td><td><span class="badge badge-green">93,1%</span></td><td>17.663</td><td>8.407</td><td>21.661</td><td>258,6%</td></tr>
+          <tr class="total-row"><td>Total</td><td>139.823</td><td>88.055</td><td><span class="badge badge-amber">63,0%</span></td><td>72.727</td><td>49.084</td><td>64.412</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Análisis Gráfico de Cumplimiento</div>
+    <p class="section-desc">Visualización comparativa del desempeño por ejecutivo y evolución mensual.</p>
+    <div class="chart-grid">
+      <div class="chart-card"><h3>Presupuesto vs Venta por Ejecutivo (UF)</h3><canvas id="chartPresVsVenta"></canvas></div>
+      <div class="chart-card"><h3>% Cumplimiento por Ejecutivo</h3><canvas id="chartCumplimiento"></canvas></div>
+      <div class="chart-card chart-full"><h3>Evolución Mensual — Presupuesto vs Venta (UF)</h3><canvas id="chartMensual"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Cumplimiento Mensual por Ejecutivo</div>
+    <p class="section-desc">Detalle mes a mes para identificar patrones y meses críticos.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ejecutivo</th><th>Enero</th><th>Febrero</th><th>Marzo</th><th>Q1</th></tr></thead>
+        <tbody>
+          <tr><td>Dayana Berroterán</td><td><span class="badge badge-amber">46,9%</span></td><td><span class="badge badge-red">6,4%</span></td><td><span class="badge badge-red">32,8%</span></td><td><span class="badge badge-red">37,5%</span></td></tr>
+          <tr><td>Claudia Olave</td><td><span class="badge badge-red">28,4%</span></td><td><span class="badge badge-green">292,7%</span></td><td><span class="badge badge-red">23,4%</span></td><td><span class="badge badge-amber">58,7%</span></td></tr>
+          <tr><td>Gabriela Tapia</td><td><span class="badge badge-green">83,9%</span></td><td><span class="badge badge-red">11,7%</span></td><td><span class="badge badge-green">85,8%</span></td><td><span class="badge badge-amber">50,0%</span></td></tr>
+          <tr><td>Ariel Guzmán</td><td><span class="badge badge-amber">48,4%</span></td><td><span class="badge badge-green">127,2%</span></td><td><span class="badge badge-green">98,4%</span></td><td><span class="badge badge-green">93,1%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Desempeño por Corredor de Seguros</div>
+    <p class="section-desc">Presupuesto y venta Q1 por cada corredor, indicando ejecutivo responsable.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Corredor</th><th>Ejecutivo</th><th>Presupuesto Q1</th><th>Venta Q1</th><th>Cumpl. %</th><th>Brecha</th></tr></thead>
+        <tbody>
+          <tr><td>MDS Corredores</td><td>D. Berroterán</td><td>9.518</td><td>1.944</td><td><span class="badge badge-red">20,4%</span></td><td>-7.574</td></tr>
+          <tr><td>Lockton Chile</td><td>D. Berroterán</td><td>971</td><td>0</td><td><span class="badge badge-red">0,0%</span></td><td>-971</td></tr>
+          <tr><td>Bovem Corredores</td><td>D. Berroterán</td><td>362</td><td>2.126</td><td><span class="badge badge-green">587,3%</span></td><td>+1.764</td></tr>
+          <tr><td>Marsh S.A.</td><td>C. Olave</td><td>22.459</td><td>26.525</td><td><span class="badge badge-green">118,1%</span></td><td>+4.066</td></tr>
+          <tr><td>Willis Towers Watson</td><td>C. Olave</td><td>3.504</td><td>2.348</td><td><span class="badge badge-amber">67,0%</span></td><td>-1.156</td></tr>
+          <tr><td>Howden-Patagonia</td><td>C. Olave</td><td>27.545</td><td>3.202</td><td><span class="badge badge-red">11,6%</span></td><td>-24.343</td></tr>
+          <tr><td>Ureta y Fernández</td><td>C. Olave</td><td>2.867</td><td>195</td><td><span class="badge badge-red">6,8%</span></td><td>-2.672</td></tr>
+          <tr><td>LMB Corredores</td><td>C. Olave</td><td>3.447</td><td>2.818</td><td><span class="badge badge-green">81,8%</span></td><td>-629</td></tr>
+          <tr><td>Cono Sur</td><td>G. Tapia</td><td>18.243</td><td>3.572</td><td><span class="badge badge-red">19,6%</span></td><td>-14.671</td></tr>
+          <tr><td>FR Group</td><td>G. Tapia</td><td>17.715</td><td>14.411</td><td><span class="badge badge-green">81,3%</span></td><td>-3.304</td></tr>
+          <tr><td>Gallagher</td><td>A. Guzmán</td><td>26.241</td><td>26.954</td><td><span class="badge badge-green">102,7%</span></td><td>+713</td></tr>
+          <tr><td>Aon Risk Services</td><td>A. Guzmán</td><td>6.953</td><td>3.962</td><td><span class="badge badge-amber">57,0%</span></td><td>-2.991</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-grid" style="margin-top:20px">
+      <div class="chart-card chart-full"><h3>Top Corredores: Presupuesto vs Venta Q1 (UF)</h3><canvas id="chartCorredores"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Renovaciones Perdidas y con Baja de Prima</div>
+    <p class="section-desc">Detalle de las 17 cuentas que no renovaron o redujeron prima durante el Q1, totalizando UF 49.084.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cuenta</th><th>Corredor</th><th>Ramo</th><th>Prima Vig.</th><th>Prima Ren.</th><th>Diferencia</th><th>Mes</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr><td>Convenio Melón</td><td>Marsh</td><td>Vehículos</td><td>4.821</td><td>0</td><td>-4.821</td><td>Ene</td><td>Aumento de prima</td></tr>
+          <tr><td>Fund. Duoc</td><td>Marsh</td><td>Incendio</td><td>1.294</td><td>0</td><td>-1.294</td><td>Ene</td><td>Baja de tasa</td></tr>
+          <tr><td>Cosmoplass</td><td>MDS</td><td>Transportes</td><td>3.188</td><td>1.988</td><td>-1.200</td><td>Ene</td><td>Baja montos y tasa</td></tr>
+          <tr><td>Bienes s/seg Santander</td><td>Gallagher</td><td>Incendio</td><td>7.198</td><td>0</td><td>-7.198</td><td>Ene</td><td>Pérdida por corredor</td></tr>
+          <tr><td>Juan Guzmán</td><td>Gallagher</td><td>Casco</td><td>170</td><td>0</td><td>-170</td><td>Ene</td><td>Pérdida por prima</td></tr>
+          <tr><td>DRA Chile</td><td>Lockton</td><td>Incendio</td><td>140</td><td>0</td><td>-140</td><td>Ene</td><td>Sin información</td></tr>
+          <tr><td>Australis Agua Dulce</td><td>Marsh</td><td>Incendio</td><td>647</td><td>0</td><td>-647</td><td>Feb</td><td>Coaseguro perdido</td></tr>
+          <tr><td>Inmobiliaria Blum</td><td>Gallagher</td><td>Incendio</td><td>404</td><td>0</td><td>-404</td><td>Feb</td><td>Coaseguro perdido</td></tr>
+          <tr><td>Transportes Bureba</td><td>LMB</td><td>Vehículos</td><td>991</td><td>0</td><td>-991</td><td>Feb</td><td>Problemas siniestros</td></tr>
+          <tr><td>Transportes Allah</td><td>LMB</td><td>Vehículos</td><td>103</td><td>0</td><td>-103</td><td>Feb</td><td>Desistimiento asegurado</td></tr>
+          <tr><td>Divae</td><td>FR Group</td><td>Incendio</td><td>11.149</td><td>5.324</td><td>-5.825</td><td>Feb</td><td>Coaseguro con Contempora</td></tr>
+          <tr><td>Convenio KFC</td><td>Howden</td><td>Incendio</td><td>22.785</td><td>0</td><td>-22.785</td><td>Mar</td><td>Programa internacional</td></tr>
+          <tr><td>Vimas</td><td>Cono Sur</td><td>Incendio</td><td>2.384</td><td>0</td><td>-2.384</td><td>Mar</td><td>Cambio corredor</td></tr>
+          <tr><td>Yego</td><td>Cono Sur</td><td>Vehículos</td><td>487</td><td>0</td><td>-487</td><td>Mar</td><td>Sin RCI</td></tr>
+          <tr><td>Dist. y Com. MG</td><td>Gallagher</td><td>Vehículos</td><td>326</td><td>0</td><td>-326</td><td>Mar</td><td>Pérdida por corredor</td></tr>
+          <tr><td>Cond. Flores Marbella</td><td>Gallagher</td><td>Incendio</td><td>142</td><td>0</td><td>-142</td><td>Mar</td><td>Pérdida por corredor</td></tr>
+          <tr><td>Prod. del Pacífico</td><td>Gallagher</td><td>RC</td><td>167</td><td>0</td><td>-167</td><td>Mar</td><td>Sin información</td></tr>
+          <tr class="total-row"><td colspan="3">Total</td><td>56.396</td><td>7.312</td><td>-49.084</td><td colspan="2"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-grid" style="margin-top:20px">
+      <div class="chart-card"><h3>Prima Perdida por Ejecutivo (UF)</h3><canvas id="chartPerdidaEjec"></canvas></div>
+      <div class="chart-card"><h3>Motivos de No Renovación</h3><canvas id="chartMotivos"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Composición de la Venta Q1</div>
+    <p class="section-desc">Descomposición entre stock renovado y venta nueva por ejecutivo.</p>
+    <div class="chart-grid">
+      <div class="chart-card"><h3>Stock Renovado vs Venta Nueva por Ejecutivo (UF)</h3><canvas id="chartComposicion"></canvas></div>
+      <div class="chart-card"><h3>Distribución de Venta Nueva Q1</h3><canvas id="chartVentaNuevaPie"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span>Análisis Ejecutivo</div>
+    <p class="section-desc">Hallazgos clave y lectura del trimestre.</p>
+    <div class="analysis-grid">
+      <div class="analysis-card">
+        <h3>🔴 Impacto Convenio KFC</h3>
+        <p>La pérdida del <span class="red">Convenio KFC (UF 22.785)</span> representa el <span class="hl">46,4%</span> del total de prima no renovada. Migró a programa internacional, fuera del control comercial. Sin esta pérdida, el cumplimiento habría sido <span class="hl">79,2%</span>.</p>
+      </div>
+      <div class="analysis-card">
+        <h3>🟢 Destacado: Ariel Guzmán</h3>
+        <p>Con <span class="hl">93,1% de cumplimiento</span>, lidera el equipo. Gallagher superó presupuesto con <span class="hl">102,7%</span>. Venta nueva de <span class="hl">UF 21.661</span> compensó las pérdidas. Consistencia en febrero y marzo.</p>
+      </div>
+      <div class="analysis-card">
+        <h3>🟡 Venta Nueva Compensatoria</h3>
+        <p>El equipo generó <span class="hl">UF 64.412 en venta nueva</span> (73,2% de la venta total). Sin las pérdidas, la venta habría alcanzado <span class="hl">UF 137.139</span>, casi el 100% del presupuesto.</p>
+      </div>
+      <div class="analysis-card">
+        <h3>🔴 Corredores Críticos</h3>
+        <p><span class="red">Howden (11,6%)</span>, <span class="red">Lockton (0%)</span>, <span class="red">Ureta (6,8%)</span> y <span class="red">Cono Sur (19,6%)</span> requieren revisión comercial urgente y planes de acción para Q2.</p>
+      </div>
+      <div class="analysis-card">
+        <h3>📊 Endosos Negativos</h3>
+        <p>Endosos de baja adicionales: <span class="hl">Progresso (UF 1.096)</span> y <span class="hl">Blumar (UF 1.994)</span>, sumando UF 3.090 no incluidos en el cálculo de pérdidas, más cuentas canceladas por no pago.</p>
+      </div>
+      <div class="analysis-card">
+        <h3>📈 Volatilidad Mensual</h3>
+        <p>Alta dispersión: Claudia Olave pasó de <span class="hl">28,4% en enero a 292,7% en febrero</span>. La concentración de renovaciones genera volatilidad pero demuestra capacidad de captura.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cross-area">
+    <h2>🤝 Requerimientos Inter-Área para Q2 2026</h2>
+    <p class="subtitle">Para alcanzar y sobrecumplir los objetivos del próximo trimestre, el Área Corporativa necesita el apoyo coordinado de las siguientes gerencias. Se detallan las necesidades específicas con su justificación basada en los resultados del Q1.</p>
+
+    <div class="area-cards">
+      <div class="area-card">
+        <div class="area-card-header tecnica">📐 ÁREA TÉCNICA</div>
+        <div class="area-card-body">
+          <ul>
+            <li>Agilizar tiempos de cotización en renovaciones complejas (Incendio, Multirriesgo). Las demoras en respuesta técnica generaron pérdidas por vencimiento sin oferta competitiva.</li>
+            <li>Flexibilidad en tasas y condiciones para cuentas estratégicas en riesgo de fuga. Convenio Melón (UF 4.821) se perdió por aumento de prima; necesitamos propuestas de retención antes de perder la renovación.</li>
+            <li>Revisar capacidad de coaseguro: se perdieron UF 6.876 en participaciones (Australis, Blum, Divae). Evaluar mayor participación para retener primas.</li>
+            <li>Reuniones mensuales de pre-renovación Técnica + Comercial para las cuentas Top 20 con vencimiento en el trimestre siguiente.</li>
+          </ul>
+        </div>
+        <div class="impact"><strong>Impacto estimado:</strong> Retención de ~UF 15.000 en primas en riesgo por falta de competitividad técnica.</div>
+      </div>
+
+      <div class="area-card">
+        <div class="area-card-header siniestros">⚡ ÁREA SINIESTROS</div>
+        <div class="area-card-body">
+          <ul>
+            <li>Mejorar tiempos de liquidación. Transportes Bureba (UF 991) no renovó por problemas con siniestros. Una mala experiencia destruye la relación comercial y la renovación.</li>
+            <li>Reportes de siniestralidad actualizados por cuenta para renovaciones críticas. El ejecutivo necesita datos claros para negociar la renovación con el corredor.</li>
+            <li>Protocolo de atención prioritaria para cuentas corporativas Top 30, con ejecutivo de siniestros asignado y SLA diferenciado.</li>
+            <li>Comunicación proactiva al área comercial cuando un siniestro relevante cambia de estado, para anticipar impacto en la relación con el corredor.</li>
+          </ul>
+        </div>
+        <div class="impact"><strong>Impacto estimado:</strong> Prevenir pérdida de cuentas por insatisfacción siniestral (~UF 5.000+ anuales en riesgo).</div>
+      </div>
+
+      <div class="area-card">
+        <div class="area-card-header cobranzas">💰 ÁREA COBRANZAS</div>
+        <div class="area-card-body">
+          <ul>
+            <li>Alertas tempranas de cuentas con mora antes de cancelación. En Q1 se cancelaron cuentas por no pago sin que el área comercial pudiera intervenir a tiempo.</li>
+            <li>Coordinación con el ejecutivo comercial antes de ejecutar cancelación por no pago, dando un plazo de gestión de al menos 15 días hábiles.</li>
+            <li>Reporte semanal de estado de cobranza corporativa, segmentado por corredor, para gestionar regularización de pagos con el intermediario.</li>
+            <li>Cuantificar la prima cancelada por no pago en Q1 para dimensionar la pérdida real y establecer metas de recuperación conjuntas.</li>
+          </ul>
+        </div>
+        <div class="impact"><strong>Impacto estimado:</strong> Recuperación de primas canceladas y reducción de anulaciones evitables en Q2.</div>
+      </div>
+
+      <div class="area-card">
+        <div class="area-card-header comercial">📊 ÁREAS COMERCIALES PARES</div>
+        <div class="area-card-body">
+          <ul>
+            <li>Referenciación cruzada: cuando un corredor de otra área tenga un cliente corporativo que necesite ramos que manejamos (Incendio, Transporte, Casco, RC), derivar el lead para venta conjunta.</li>
+            <li>Compartir inteligencia de mercado sobre movimientos de corredores y competencia. Cuentas como Vimas y Dist. MG se perdieron por cambio de corredor sin aviso previo.</li>
+            <li>Estrategia conjunta de cross-selling en cuentas compartidas: identificar oportunidades de ampliar coberturas entre áreas.</li>
+            <li>Coordinación en atención a corredores multi-segmento (Gallagher, Marsh, Aon) para ofrecer propuesta de valor integral FID.</li>
+          </ul>
+        </div>
+        <div class="impact"><strong>Impacto estimado:</strong> Nuevos negocios por referenciación cruzada y retención por propuesta integral FID.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="conclusion">
+    <h2>Conclusión y Perspectiva Q2</h2>
+    <p>El primer trimestre cierra con un cumplimiento del <span class="stat">63,0%</span> respecto al presupuesto de <span class="stat">UF 139.825</span>. La brecha de UF 51.768 se explica por la pérdida de renovaciones por <span class="stat">UF 49.084</span>, donde solo KFC representó <span class="stat">UF 22.785</span>.</p>
+    <p>El equipo demostró capacidad con <span class="stat">UF 64.412 en venta nueva</span>. De haberse retenido las cuentas, se habría alcanzado el 100% del presupuesto (<span class="stat">UF 137.139</span>). Sin considerar endosos de baja (Progresso UF 1.096 y Blumar UF 1.994) ni cuentas canceladas por no pago.</p>
+    <p>Para Q2 el cumplimiento depende de un trabajo transversal: <span class="stat">Técnica</span> (competitividad en tasas y velocidad de respuesta), <span class="stat">Siniestros</span> (experiencia del asegurado y SLA diferenciado), <span class="stat">Cobranzas</span> (alertas tempranas y coordinación pre-cancelación) y <span class="stat">Comerciales pares</span> (referenciación cruzada y propuesta integral). Con este apoyo coordinado y el plan de retención focalizado, el Área Corporativa tiene las condiciones para alcanzar o superar la meta presupuestada en Q2.</p>
+  </div>
+
+  <div class="footer">
+    Reporte Q1 2026 · Área Corporativa · FID Seguros Generales · Generado el 19 de abril de 2026
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.color = '#878787';
+Chart.defaults.borderColor = 'rgba(227,232,238,0.7)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+const ej = ['D. Berroterán', 'C. Olave', 'G. Tapia', 'A. Guzmán'];
+const N = '#133F60', R = '#E4002B', G = '#04AF20', A = '#FFC700';
+const Na = 'rgba(19,63,96,0.25)', Ra = 'rgba(228,0,43,0.20)', Ga = 'rgba(4,175,32,0.20)', Aa = 'rgba(255,199,0,0.25)';
+
+new Chart(document.getElementById('chartPresVsVenta'), {
+  type:'bar', data:{ labels:ej, datasets:[
+    {label:'Presupuesto',data:[10851,59820,35958,33194],backgroundColor:Na,borderColor:N,borderWidth:2,borderRadius:6},
+    {label:'Venta',data:[4070,35086,17983,30916],backgroundColor:Ra,borderColor:R,borderWidth:2,borderRadius:6}
+  ]}, options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:16}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v.toLocaleString('es-CL')}}}}
+});
+
+new Chart(document.getElementById('chartCumplimiento'), {
+  type:'bar', data:{ labels:ej, datasets:[{
+    label:'Cumplimiento %',data:[37.5,58.7,50.0,93.1],
+    backgroundColor:[Ra,Aa,Aa,Ga],borderColor:[R,A,A,G],borderWidth:2,borderRadius:6
+  }]}, options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}
+});
+
+new Chart(document.getElementById('chartMensual'), {
+  type:'line', data:{ labels:['Enero','Febrero','Marzo'], datasets:[
+    {label:'Presupuesto',data:[37026,35427,67372],borderColor:N,backgroundColor:Na,fill:true,tension:.3,pointRadius:5},
+    {label:'Venta',data:[16544,35770,35743],borderColor:R,backgroundColor:Ra,fill:true,tension:.3,pointRadius:5}
+  ]}, options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:16}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v.toLocaleString('es-CL')}}}}
+});
+
+const corr=['MDS','Lockton','Bovem','Marsh','WTW','Howden','Ureta','LMB','Cono Sur','FR Group','Gallagher','Aon'];
+new Chart(document.getElementById('chartCorredores'), {
+  type:'bar', data:{ labels:corr, datasets:[
+    {label:'Presupuesto',data:[9518,971,362,22459,3504,27545,2867,3447,18243,17715,26241,6953],backgroundColor:Na,borderColor:N,borderWidth:1.5,borderRadius:4},
+    {label:'Venta',data:[1944,0,2126,26525,2348,3202,195,2818,3572,14411,26954,3962],backgroundColor:Ra,borderColor:R,borderWidth:1.5,borderRadius:4}
+  ]}, options:{responsive:true,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:16}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v.toLocaleString('es-CL')}}}}
+});
+
+new Chart(document.getElementById('chartPerdidaEjec'), {
+  type:'doughnut', data:{ labels:ej, datasets:[{data:[1340,30641,8696,8407],backgroundColor:[N,R,A,'#A3AAB0'],borderColor:'#fff',borderWidth:3}]},
+  options:{responsive:true,cutout:'55%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:14}},tooltip:{callbacks:{label:c=>c.label+': UF '+c.parsed.toLocaleString('es-CL')}}}}
+});
+
+new Chart(document.getElementById('chartMotivos'), {
+  type:'polarArea', data:{ labels:['Prog. Internacional','Pérdida corredor','Coaseguro perdido','Aumento prima','Baja montos/tasa','Siniestros','Otros'],
+    datasets:[{data:[22785,10823,6876,4821,7025,991,2588],backgroundColor:['rgba(228,0,43,0.45)','rgba(255,199,0,0.45)','rgba(19,63,96,0.45)','rgba(163,170,176,0.35)','rgba(4,175,32,0.35)','rgba(184,0,35,0.25)','rgba(135,135,135,0.25)'],borderColor:'#fff',borderWidth:2}]},
+  options:{responsive:true,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:10,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': UF '+c.parsed.r.toLocaleString('es-CL')}}}}
+});
+
+new Chart(document.getElementById('chartComposicion'), {
+  type:'bar', data:{ labels:ej, datasets:[
+    {label:'Stock Renovado',data:[1858,4814,7716,9255],backgroundColor:Na,borderColor:N,borderWidth:1.5,borderRadius:4},
+    {label:'Venta Nueva',data:[2212,30272,10267,21661],backgroundColor:Ra,borderColor:R,borderWidth:1.5,borderRadius:4}
+  ]}, options:{responsive:true,scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>v.toLocaleString('es-CL')}}},plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:16}}}}
+});
+
+new Chart(document.getElementById('chartVentaNuevaPie'), {
+  type:'doughnut', data:{ labels:ej, datasets:[{data:[2212,30272,10267,21661],backgroundColor:[N,R,A,G],borderColor:'#fff',borderWidth:3}]},
+  options:{responsive:true,cutout:'55%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:14}},tooltip:{callbacks:{label:c=>c.label+': UF '+c.parsed.toLocaleString('es-CL')}}}}
+});
+</script>
+</body>
+</html>
